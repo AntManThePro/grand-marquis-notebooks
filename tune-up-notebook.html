@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+<title>Tune-Up Notebook — 2005 Grand Marquis 4.6L</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fdf8ec; --paper2:#fffdf6; --ink:#1a2332; --ink2:#3a4458; --muted:#6b7280;
+  --line:#dbe7f3; --margin:#f2a3a3; --accent:#b91c1c; --accent2:#1d4ed8; --accent3:#15803d;
+  --card:#ffffff; --card-border:#e5ddd0; --sticky-y:#fef08a; --sticky-p:#fbcfe8; --sticky-b:#bfdbfe; --sticky-g:#bbf7d0;
+  --chip:#fef3c7; --table-head:#1a2332; --shadow:0 4px 20px rgba(0,0,0,.08);
+  --spiral:#cbd5e1;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#171a21; --paper2:#1e212b; --ink:#eef0f3; --ink2:#cbd5e1; --muted:#94a3b8;
+    --line:#2a2f3d; --margin:#7f1d1d; --accent:#f87171; --accent2:#93c5fd; --accent3:#86efac;
+    --card:#222634; --card-border:#32374a; --sticky-y:#713f12; --sticky-p:#831843; --sticky-b:#1e3a5f; --sticky-g:#14532d;
+    --chip:#422006; --table-head:#0f1117; --shadow:0 4px 20px rgba(0,0,0,.4); --spiral:#334155;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#e8e0cf;font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink);line-height:1.55}
+@media (prefers-color-scheme: dark){body{background:#0b0d12}}
+button,[role="button"]{min-height:44px;min-width:44px;cursor:pointer}
+a{min-height:36px;display:inline-flex;align-items:center}
+
+/* Notebook shell */
+.notebook{max-width:880px;margin:0 auto;background:var(--paper);min-height:100vh;position:relative;box-shadow:0 0 60px rgba(0,0,0,.18);padding-left:52px;
+background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--line) 31px, var(--line) 32px)}
+.notebook::before{content:"";position:absolute;left:42px;top:0;bottom:0;width:2px;background:var(--margin);opacity:.7}
+.spiral{position:absolute;left:0;top:0;bottom:0;width:36px;display:flex;flex-direction:column;align-items:center;padding-top:18px;gap:28px;background:linear-gradient(90deg, rgba(0,0,0,.06), transparent)}
+.ring{width:22px;height:22px;border:3px solid var(--spiral);border-radius:50%;background:transparent;flex-shrink:0;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+.hole{width:10px;height:10px;background:#d6cdb8;border-radius:50%;margin-top:-24px}
+@media (prefers-color-scheme: dark){.hole{background:#0f1117}}
+.content{padding:28px 22px 48px 18px;position:relative}
+@media(max-width:560px){.notebook{padding-left:38px}.notebook::before{left:30px}.spiral{width:26px}.ring{width:16px;height:16px}.content{padding:20px 14px 40px 12px}}
+
+/* Typography */
+.hand{font-family:"Caveat",cursive}
+.patrick{font-family:"Patrick Hand",cursive}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* Header */
+.top-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:600}
+h1{font-family:"Caveat",cursive;font-size:56px;line-height:.9;margin:6px 0 2px;font-weight:700;letter-spacing:-.01em}
+@media(max-width:560px){h1{font-size:44px}}
+.subtitle{font-family:"Patrick Hand",cursive;font-size:19px;color:var(--ink2)}
+.underline{height:6px;width:210px;background:var(--accent);border-radius:99px;opacity:.85;margin:10px 0 18px;transform:rotate(-.5deg)}
+
+/* ID Card */
+.idcard{background:var(--card);border:1.5px solid var(--card-border);border-radius:12px;padding:18px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:18px 0}
+@media(max-width:640px){.idcard{grid-template-columns:1fr}}
+.idcard h2{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.idcard .big{font-size:22px;font-weight:700;line-height:1.2;margin:6px 0}
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13.5px}
+.spec-grid dt{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.spec-grid dd{margin:0;font-weight:600;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.vin-badge{display:inline-flex;background:var(--ink);color:var(--paper);padding:4px 10px;border-radius:99px;font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.06em}
+
+/* Stickies */
+.stickies{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 22px}
+@media(max-width:640px){.stickies{grid-template-columns:1fr}}
+.sticky{padding:14px 14px 16px;border-radius:2px 2px 12px 2px;box-shadow:0 6px 14px rgba(0,0,0,.12);position:relative}
+.sticky::before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%) rotate(-2deg);width:64px;height:18px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06)}
+.sticky.y{background:var(--sticky-y);transform:rotate(-1.2deg)} .sticky.p{background:var(--sticky-p);transform:rotate(1deg)} .sticky.b{background:var(--sticky-b);transform:rotate(-.6deg)}
+.sticky strong{font-family:"Patrick Hand",cursive;font-size:16px;display:block;line-height:1.2}
+.sticky p{margin:6px 0 0;font-size:13.5px;line-height:1.45}
+
+/* Sections */
+section{margin-top:30px}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:14px}
+.sec-head h2{font-family:"Caveat",cursive;font-size:34px;margin:0;line-height:1}
+.sec-head span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sec-note{font-size:14px;color:var(--ink2);margin-top:-6px}
+
+/* Toggle + filters */
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pill{border:1.5px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px}
+.pill.active{background:var(--ink);color:var(--paper)}
+.pill:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+
+/* Parts cards */
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.parts{grid-template-columns:1fr}}
+.part{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.part-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.part h3{margin:0;font-size:16px;line-height:1.2}
+.qty{font-family:"IBM Plex Mono",monospace;background:var(--chip);border:1px solid #f59e0b33;padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pn{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px;color:var(--accent2)}
+.part p{margin:6px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.tag{display:inline-block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;padding:3px 7px;border-radius:99px;margin-top:8px}
+.tag.must{background:#dcfce7;color:#166534} .tag.warn{background:#fee2e2;color:#991b1b} .tag.info{background:#dbeafe;color:#1e40af}
+@media (prefers-color-scheme: dark){.tag.must{background:#14532d;color:#bbf7d0}.tag.warn{background:#7f1d1d;color:#fecaca}.tag.info{background:#1e3a5f;color:#bfdbfe}}
+.wrong{border-color:#fca5a5;background:#fff7f7}
+@media (prefers-color-scheme: dark){.wrong{background:#2a1a1a}}
+
+/* Table */
+.table-wrap{overflow:hidden;border-radius:12px;border:1px solid var(--card-border);background:var(--card);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--table-head);color:#fff;text-align:left;padding:11px 12px;font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+tbody td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr.best td{background:#f0fdf4;font-weight:600}
+@media (prefers-color-scheme: dark){tbody tr.best td{background:#12261a}}
+.price{font-family:"IBM Plex Mono",monospace;font-weight:700;white-space:nowrap}
+.small{font-size:12.5px;color:var(--muted)}
+@media(max-width:640px){thead{display:none} table,tbody,tr,td{display:block;width:100%} tbody tr{padding:10px 0;border-top:1px solid var(--line)} tbody td{border:none;padding:4px 12px}}
+
+/* Steps */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:step}
+.step{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px 14px 14px 52px;position:relative}
+.step::before{counter-increment:step;content:counter(step);position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px}
+.step.done{opacity:.72} .step.done::before{background:var(--accent3);content:"✓"}
+.step h3{margin:0;font-size:15.5px} .step p{margin:5px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.55}
+.step button{margin-top:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:7px 12px;font-weight:600;font-size:13px;min-height:36px}
+.torque-callout{background:#fef2f2;border:1.5px dashed var(--accent);border-radius:10px;padding:12px;margin-top:10px}
+@media (prefers-color-scheme: dark){.torque-callout{background:#2a1515}}
+.torque-callout strong{color:var(--accent)}
+
+/* Engine diagram */
+.engine-box{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.bank-label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:8px}
+.cyl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.cyl{aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper2);transition:.2s}
+.cyl b{font-size:20px;line-height:1} .cyl span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cyl.active{background:var(--accent);border-color:var(--accent);color:#fff;transform:scale(1.06)} .cyl.active span{color:#fecaca}
+.cyl.done{background:var(--accent3);border-color:var(--accent3);color:#fff} .cyl.done span{color:#bbf7d0}
+.diagram-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.bank-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-width:0}
+.bank-wrap>div{min-width:0}
+@media(max-width:640px){.bank-wrap{grid-template-columns:1fr}.cyl-grid{gap:6px}.engine-box{padding:12px}}
+.diagram-controls button{background:var(--ink);color:var(--paper);border:none;border-radius:99px;padding:10px 16px;font-weight:700}
+.diagram-controls button.secondary{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+#fireStatus{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600}
+
+/* Intervals */
+.intervals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.intervals{grid-template-columns:1fr}}
+.interval{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:14px;display:flex;gap:12px}
+.interval .miles{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;white-space:nowrap;color:var(--accent2)}
+.interval p{margin:2px 0 0;font-size:13.5px;color:var(--ink2)} .interval h3{margin:0;font-size:14.5px}
+
+/* Tools */
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tool{background:var(--card);border:1px solid var(--card-border);padding:8px 12px;border-radius:99px;font-size:13.5px;font-weight:500}
+
+footer{margin-top:36px;border-top:2px dashed var(--muted);padding-top:16px}
+footer p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.hand-note{font-family:"Caveat",cursive;font-size:22px;color:var(--accent);transform:rotate(-1deg);display:inline-block}
+</style>
+</head>
+<body>
+<div class="notebook">
+  <div class="spiral" aria-hidden="true">
+    <div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div><div><div class="ring"></div><div class="hole"></div></div>
+  </div>
+  <div class="content">
+    <div class="top-label">Shop Notebook • No. 02 — Tune-Up &amp; Parts</div>
+    <h1>Tune-Up Notebook</h1>
+    <div class="subtitle">2005 Mercury Grand Marquis — 4.6L V8 • The one you actually take to the parts counter</div>
+    <div class="underline"></div>
+
+    <!-- ID CARD -->
+    <div class="idcard">
+      <div>
+        <h2>Vehicle ID Card</h2>
+        <div class="big">2005 Grand Marquis GS / LS<br><span style="font-size:16px;color:var(--ink2)">4.6L 2V SOHC V8 — Panther Platform</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <span class="vin-badge">ENGINE: 4.6L • VIN W</span>
+          <span class="vin-badge" style="background:var(--accent)">FIRING ORDER 1-3-7-2-6-5-4-8</span>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink2);margin:12px 0 0">Same engine family as Crown Vic / Town Car. Coil-on-plug, no distributor, no plug wires to replace. If a parts store tries to sell you wires or a cap — wrong car, wrong year.</p>
+      </div>
+      <dl class="spec-grid">
+        <div><dt>Spark Plug</dt><dd>SP-493 AGSF32PM</dd></div>
+        <div><dt>Plug Gap — Gas</dt><dd>0.052-0.056 in (0.054 std)</dd></div><div><dt>Plug Gap — FFV</dt><dd>0.041-0.047 in</dd></div>
+        <div><dt>Plug Torque</dt><dd><span data-ft="13" data-nm="18">13 lb-ft</span></dd></div>
+        <div><dt>Coil</dt><dd>DG-508 (×8)</dd></div>
+        <div><dt>Oil</dt><dd>5W-20 • 6 qt w/ filter</dd></div>
+        <div><dt>Oil Filter</dt><dd>FL-820-S</dd></div>
+        <div><dt>Air Filter</dt><dd>FA-1668</dd></div>
+        <div><dt>Fuel Filter</dt><dd>FG-986B</dd></div>
+      </dl>
+    </div>
+
+    <!-- STICKIES -->
+    <div class="stickies">
+      <div class="sticky y"><strong>⚠️ 13 lb-ft ONLY on plugs!</strong><p>Aluminum heads, very few threads. Over-torque = stripped hole or plug blow-out on the highway. <b>Cold engine only.</b> Snug + torque wrench — never “good and tight.” <b>do NOT use 22-25 ft-lb on a 2005</b> — that higher number is not this year's spec.</p></div>
+      <div class="sticky p"><strong>Gap it yourself: .054"</strong><p>Don’t trust “pre-gapped.” Check every SP-493 with a wire gauge before it goes in. Drop one? Re-check it. Platinum — use a proper gap tool, don’t pry the center electrode. Gas range is 0.052-0.056" with .054" the standard; flex-fuel (FFV) cars are different: 0.041-0.047".</p></div>
+      <div class="sticky b"><strong>NOT SP479 — ever</strong><p>SP479 / AGSF22WM is the wrong plug for this car in a lot of cheap kits. You need <b>SP493</b>. If the kit says SP479, send it back.</p></div>
+    </div>
+
+    <div class="controls" aria-label="Unit toggle">
+      <span style="font-weight:600;font-size:13px;align-self:center">TORQUE UNITS:</span>
+      <button class="pill active" id="btnFt" onclick="setUnit('ft')">lb-ft</button>
+      <button class="pill" id="btnNm" onclick="setUnit('nm')">Nm</button>
+      <span class="small" style="align-self:center">Tap to flip every torque on this page.</span>
+    </div>
+
+    <!-- PARTS -->
+    <section id="parts">
+      <div class="sec-head"><h2>The Parts List</h2><span>Take this to the counter</span></div>
+      <p class="sec-note">Everything for a full tune-up in one trip. Motorcraft numbers are the factory numbers — cross-reference from these, not the other way around.</p>
+      <div class="controls" role="group" aria-label="Filter parts">
+        <button class="pill active" data-filter="all" onclick="filterParts(this)">All parts</button>
+        <button class="pill" data-filter="ignition" onclick="filterParts(this)">Ignition</button>
+        <button class="pill" data-filter="filters" onclick="filterParts(this)">Filters &amp; fluids</button>
+        <button class="pill" data-filter="wear" onclick="filterParts(this)">Check / wear</button>
+      </div>
+      <div class="parts" id="partsGrid">
+        <article class="part" data-cat="ignition"><div class="part-top"><h3>Spark Plugs — Platinum</h3><span class="qty">QTY 8</span></div><div class="pn">SP-493</div><div class="mono" style="font-size:12px;color:var(--muted)">AGSF32PM • M14 × 1.25</div><p>Gap <b>0.054"</b> on every plug. Torque <b><span data-ft="13" data-nm="18">13 lb-ft</span> (156 lb-in)</b>, cold engine. Full thread engagement by hand first — if it won’t spin in by hand, stop.</p><span class="tag must">Correct plug for this car</span></article>
+
+        <article class="part wrong" data-cat="ignition"><div class="part-top"><h3>❌ Do NOT Buy</h3><span class="qty">WRONG</span></div><div class="pn" style="color:var(--accent)">SP-479</div><div class="mono" style="font-size:12px;color:var(--muted)">AGSF22WM — shows up in cheap kits</div><p>Different heat range / spec for other applications. Several budget “tune-up kits” bundle this one. Check the box before you pay.</p><span class="tag warn">Wrong plug — return it</span></article>
+
+        <article class="part" data-cat="ignition"><div class="part-top"><h3>Ignition Coils — Coil-on-Plug</h3><span class="qty">QTY 8</span></div><div class="pn">DG-508</div><div class="mono" style="font-size:12px;color:var(--muted)">Motorcraft DG508 • 1 per cylinder</div><p>Replace as a set if one is failing at this age, or at minimum the failed cylinder + inspect all boots for cracks / oil / coolant in the wells. Coil bolt: <b>Ford spec <span data-ft="4.4" data-nm="6">6 Nm</span> (53 lb-in)</b> — snug only, it’s a small bolt into plastic / valve cover.</p><span class="tag info">See price hunt below ↓</span></article>
+
+        <article class="part" data-cat="filters"><div class="part-top"><h3>Engine Air Filter</h3><span class="qty">QTY 1</span></div><div class="pn">FA-1668</div><p>Panel filter in the air box, driver side. No tools — clips only. Check every 15k, replace ~30k or when it’s gray / loaded. Hold it to the light: if you can’t see light through it, it’s done.</p><span class="tag must">2-minute job</span></article>
+
+        <article class="part" data-cat="filters"><div class="part-top"><h3>Fuel Filter</h3><span class="qty">QTY 1</span></div><div class="pn">FG-986B</div><p>In-line, under car near rear / frame rail. Needs fuel-line disconnect tools (5/16" + 3/8"). Relieve fuel pressure first, catch fuel, mind the flow arrow. Often the most neglected part on these cars.</p><span class="tag warn">Relieve pressure first</span></article>
+
+        <article class="part" data-cat="filters"><div class="part-top"><h3>Oil Filter + Oil</h3><span class="qty">6 QT</span></div><div class="pn">FL-820-S</div><p><b>5W-20</b> full synthetic or Motorcraft blend, <b>6 quarts with filter</b>. Drain plug: <b><span data-ft="19" data-nm="26">19 lb-ft</span></b>. New filter hand-tight + 3/4 turn after gasket contact, oil the gasket first.</p><span class="tag info">Every 5,000 mi</span></article>
+
+        <article class="part" data-cat="wear"><div class="part-top"><h3>PCV Valve</h3><span class="qty">QTY 1</span></div><div class="pn">EV-152 / EV-279*</div><p>On valve cover with hose to intake. Cheap, often overlooked — a stuck PCV causes oil consumption, rough idle, and sludge. Shake test: it should rattle. *Verify by VIN / build date at the counter — two listings cover this year.</p><span class="tag must">Replace with tune-up</span></article>
+
+        <article class="part" data-cat="wear"><div class="part-top"><h3>Serpentine Belt + Inspect</h3><span class="qty">CHECK</span></div><div class="pn" style="font-size:16px">Inspect, don’t guess</div><p>Cracks, glazing, or squeal = replace. Also spin idler + tensioner by hand while the belt is off. Check coil boots, plug wells for oil (valve-cover gaskets), coolant hoses, and battery terminals while you’re in there.</p><span class="tag info">Inspect every tune-up</span></article>
+      </div>
+      <p class="small" style="margin-top:10px">* PCV listing varies by production date — bring the old one or your VIN to match it. Everything else on this page is a single listing for the 2005 4.6L.</p>
+    </section>
+
+    <!-- PRICE HUNT -->
+    <section id="prices">
+      <div class="sec-head"><h2>Coil Price Hunt — DG-508</h2><span>Checked Dec 1, 2026</span></div>
+      <p class="sec-note">Same coil, wildly different prices. Don’t pay AutoZone counter price for 8.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Source</th><th>What you get</th><th>Per coil</th><th>For 8</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr class="best"><td><b>NGK — 8-pack</b></td><td>NGK coil set (brand-name)</td><td class="price">~$23.86</td><td class="price">$190.85</td><td>Cheapest brand-name set found</td></tr>
+          <tr class="best"><td><b>Walmart — Marketplace</b></td><td>Motorcraft DG-508</td><td class="price">$25.49</td><td class="price">$203.92</td><td>Marketplace seller, not Walmart itself — verify Motorcraft box + DG-508 marking on arrival</td></tr>
+          <tr><td><b>RockAuto — Hitachi</b></td><td>Hitachi IGC0113 (OE supplier)</td><td class="price">$26.79</td><td class="price">$214.32</td><td>Solid safer-source backup</td></tr>
+          <tr><td><b>PartsGeek</b></td><td>Motorcraft DG-508</td><td class="price">$42.97</td><td class="price">$343.76</td><td>Genuine Motorcraft, mid price</td></tr>
+          <tr><td><b>Ford.com</b></td><td>Motorcraft DG-508</td><td class="price">$91.85</td><td class="price">$734.80</td><td>Backordered at time of check</td></tr>
+          <tr><td><b>AutoZone</b></td><td>Motorcraft DG-508</td><td class="price">$96.99</td><td class="price">$775.92</td><td>Walk-in price — most expensive by far</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13.5px;margin-top:10px"><span class="hand-note">Plugs: SP-493 were $9.99 ea. in the same check → ~$79.92 for 8.</span> &nbsp;Prices are a snapshot from the Dec 1 check, not live — confirm before you order. Nothing has been bought.</p>
+    </section>
+
+    <!-- FIRING ORDER / CYLINDER MAP -->
+    <section id="map">
+      <div class="sec-head"><h2>Cylinder Map &amp; Firing Order</h2><span>Step through it</span></div>
+      <div class="engine-box">
+        <div class="bank-wrap">
+          <div><div class="bank-label">Passenger • Bank 1 — Front → Rear</div><div class="cyl-grid" id="bank1"></div></div>
+          <div><div class="bank-label">Driver • Bank 2 — Front → Rear</div><div class="cyl-grid" id="bank2"></div></div>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink2);margin:8px 0 0;text-align:center">Front of engine is the belt end. Cylinders 1–4 passenger side, 5–8 driver side. Work one cylinder at a time — plug out, plug in, coil back — so nothing gets crossed or left loose.</p>
+        <div class="diagram-controls">
+          <button onclick="stepFiring()">Next in firing order →</button>
+          <button class="secondary" onclick="resetFiring()">Reset</button>
+          <span id="fireStatus">Firing order: 1 – 3 – 7 – 2 – 6 – 5 – 4 – 8 &nbsp;•&nbsp; Tap Next to walk it</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE JOB -->
+    <section id="job">
+      <div class="sec-head"><h2>The Job — Step by Step</h2><span>Plugs + coils, ~1–1.5 hrs</span></div>
+      <p class="sec-note">Engine <b>cold</b> — at least 2 hours off, ideally overnight. That’s not optional on aluminum heads.</p>
+      <ol class="steps" id="stepsList">
+        <li class="step"><h3>Prep &amp; safety</h3><p>Park flat, parking brake, disconnect negative battery terminal. Lay out: 5/8" spark-plug socket with swivel, extensions, torque wrench that reads low (lb-in helps), gap gauge, compressed air / shop vac, dielectric grease, anti-seize decision made <i>before</i> you start (see note below).</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Clear access</h3><p>Remove air intake tube / air box lid for room. Label nothing yet — you’ll do one cylinder at a time, so coils can’t get mixed up.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>One cylinder at a time — unplug the coil</h3><p>Squeeze the connector tab, pull straight off. Remove the small coil bolt (Ford spec <span data-ft="4.4" data-nm="6">6 Nm</span> / 53 lb-in on re-install — snug only). Twist the coil/boot gently and pull straight up.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Blow out the plug well — before the plug moves</h3><p>Compressed air or vacuum around the plug <i>first</i>. Any grit in that well falls straight into the cylinder the second the plug backs out. This step saves engines.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Remove the old plug — feel for trouble</h3><p>Break it loose gently. It should turn out smoothly. Grinding, seizing, or a plug that comes out with aluminum on the threads = stop and reassess — that hole may need a thread repair, don’t force the new one in.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Read the old plug</h3><p>Tan / light gray = healthy. Black &amp; sooty = rich / weak spark. White &amp; blistered = lean / hot. Oil-fouled = valve-cover or PCV issue. One bad plug among seven good ones points at that cylinder’s coil.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Gap &amp; prep the new SP-493</h3><p>Verify <b>0.054"</b> with a wire gauge on every plug. A dab of dielectric grease <i>inside the coil boot</i> (not on the plug threads, not on the terminal tip).</p>
+          <div class="torque-callout"><strong>Anti-seize note:</strong> Motorcraft plugs are plated and Ford’s guidance for this engine is install dry at the spec torque. If you use anti-seize anyway, it acts as a lubricant — the same wrench setting delivers more clamp and raises blow-out / strip risk. Pick one method: <b>dry + <span data-ft="13" data-nm="18">13 lb-ft</span></b> is the spec in this notebook.</div>
+          <button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Install by hand, then torque</h3><p>Thread the new plug in <b>by hand, all the way</b>, using just the extension — no ratchet. If it won’t go by hand, it’s cross-threaded: back out and restart. Then torque to <b><span data-ft="13" data-nm="18">13 lb-ft</span> (156 lb-in)</b>. No extra “quarter turn for luck.”</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Coil back on</h3><p>Push the coil/boot straight down until it seats, bolt to Ford spec <span data-ft="4.4" data-nm="6">6 Nm</span> (53 lb-in) — snug only. Reconnect the electrical plug until it clicks. Repeat for all 8, one at a time.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>Filters while you’re here</h3><p>Air filter FA-1668 (clips, 2 min). Oil + FL-820-S if due. Fuel filter FG-986B separately under the car with pressure relieved. PCV valve — pull, shake, replace if it doesn’t rattle.</p><button onclick="toggleStep(this)">Mark done</button></li>
+        <li class="step"><h3>First start &amp; check</h3><p>Reconnect battery. Start it — should settle to a smooth idle in seconds. A miss, tick, or flashing check-engine light means stop: recheck that cylinder’s coil connector and plug torque. No flashing CEL = road test, then recheck for leaks / loose connectors.</p><button onclick="toggleStep(this)">Mark done</button></li>
+      </ol>
+      <p id="progressLine" class="mono" style="font-size:13px;font-weight:600;margin-top:10px">0 / 11 steps marked — progress lives on this page only, resets on reload.</p>
+    </section>
+
+    <!-- FLUIDS -->
+    <section id="fluids">
+      <div class="sec-head"><h2>Fluids &amp; Filters — Quick Sheet</h2><span>All in one place</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Item</th><th>Spec</th><th>Capacity / Torque</th></tr></thead>
+        <tbody>
+          <tr><td><b>Engine oil</b></td><td>5W-20, Motorcraft blend or full synthetic</td><td>6.0 qt with filter • Drain plug <span data-ft="19" data-nm="26">19 lb-ft</span></td></tr>
+          <tr><td><b>Oil filter</b></td><td>FL-820-S</td><td>Hand-tight + 3/4 turn</td></tr>
+          <tr><td><b>Coolant</b></td><td>Motorcraft Gold (yellow) — do not mix with green</td><td>18.6 qt (17.6 L) total system (drain-and-fill is less)</td></tr>
+          <tr><td><b>Transmission</b></td><td>MERCON V ATF — 4R75E</td><td>13.9 qt dry fill (total overhaul fill — a pan-drop service takes far less)</td></tr>
+          <tr><td><b>Rear axle</b></td><td>SAE 80W-90 gear oil</td><td>5.0 pints</td></tr>
+          <tr><td><b>Fuel tank</b></td><td>Regular unleaded (FFV cars: E85 capable)</td><td>19 gal capacity</td></tr>
+          <tr><td><b>Power steering</b></td><td>MERCON V ATF</td><td>Fill to mark on reservoir</td></tr>
+          <tr><td><b>Brake fluid</b></td><td>DOT 3</td><td>Top to MAX, replace if dark</td></tr>
+          <tr><td><b>Spark plugs</b></td><td>SP-493, gap 0.054"</td><td><span data-ft="13" data-nm="18">13 lb-ft</span>, cold, dry</td></tr>
+          <tr><td><b>Plug gap — gasoline</b></td><td>0.052-0.056 in</td><td>0.054 in is the standard setting</td></tr>
+          <tr><td><b>Plug gap — FFV (flex-fuel)</b></td><td>0.041-0.047 in</td><td>FFV cars only — tighter gap than gasoline cars</td></tr>
+          <tr><td><b>Plug torque warning</b></td><td>2005 spec: <span data-ft="13" data-nm="18">13 lb-ft</span> only</td><td><b style="color:var(--accent)">do NOT use 22-25 ft-lb on a 2005</b></td></tr>
+          <tr><td><b>Coil bolts</b></td><td>Ford spec</td><td><span data-ft="4.4" data-nm="6">6 Nm</span> (53 lb-in) — snug only</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- INTERVALS -->
+    <section id="intervals">
+      <div class="sec-head"><h2>When It’s Due</h2><span>Normal-service intervals</span></div>
+      <div class="intervals">
+        <div class="interval"><div class="miles">5,000 mi</div><div><h3>Oil + FL-820-S</h3><p>Oil and filter. Rotate tires, look underneath while it’s up.</p></div></div>
+        <div class="interval"><div class="miles">15,000 mi</div><div><h3>Inspect air filter</h3><p>Check FA-1668, cabin / hoses / belt inspection.</p></div></div>
+        <div class="interval"><div class="miles">30,000 mi</div><div><h3>Air + fuel filters</h3><p>Replace FA-1668 and FG-986B. The fuel filter is the one everybody forgets.</p></div></div>
+        <div class="interval"><div class="miles">~100,000 mi</div><div><h3>Plugs + PCV</h3><p>Platinum SP-493 service life. At this car’s age, condition matters more than the odometer — a miss or rough idle moves this job to <i>now</i>.</p></div></div>
+        <div class="interval"><div class="miles">As needed</div><div><h3>Coils DG-508</h3><p>No fixed interval — replace on failure (miss under load, P030x code for one cylinder) or as a full set when several are tired.</p></div></div>
+        <div class="interval"><div class="miles">100,000 mi</div><div><h3>Coolant — first change</h3><p>First coolant change at 100,000 mi / 10 years, then every 50,000 mi / 5 years after that. Motorcraft Gold only.</p></div></div>
+        <div class="interval"><div class="miles">150,000 mi</div><div><h3>Transmission — MERCON V</h3><p>Inspect fluid every 15,000 mi; Ford's normal schedule changes it at 150,000 mi. Taxi / fleet / heavy use: every 30,000 mi. At this car's age, go by condition — dark or burnt-smelling fluid means service it now.</p></div></div>
+        <div class="interval"><div class="miles">Each visit</div><div><h3>Plug-well check</h3><p>Oil or coolant in a plug well = valve-cover gasket / intake issue. Fix the leak or the new coil boot dies early.</p></div></div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section id="tools">
+      <div class="sec-head"><h2>Tools for This Job</h2><span>Grab before you start</span></div>
+      <div class="tools">
+        <span class="tool">5/8" spark-plug socket (swivel helps)</span><span class="tool">Torque wrench — low range / lb-in</span><span class="tool">Wire gap gauge .054"</span><span class="tool">Extensions + ratchet</span><span class="tool">7mm socket (coil bolts)</span><span class="tool">Compressed air or shop vac</span><span class="tool">Dielectric grease</span><span class="tool">Fuel-line disconnect tools 5/16" + 3/8"</span><span class="tool">Drain pan + jack stands (fuel filter / oil)</span><span class="tool">Magnet pickup tool — for dropped bolts</span>
+      </div>
+    </section>
+
+    <footer>
+      <p><span class="hand-note">Factory manual wins — always.</span></p>
+      <p>Specs on this page are for the 2005 Mercury Grand Marquis 4.6L 2V (same as 2005 Crown Victoria). Prices in the coil hunt were checked Dec 1, 2026 and are a snapshot, not live pricing — confirm at checkout. If any number here disagrees with the Ford factory service manual for your VIN, the manual is right and this page is wrong — flag it and it’ll get fixed, same as the torque notebook. Companion to the Torque Notebook (head / intake / exhaust / bottom-end sequences).</p>
+      <p class="mono" style="font-size:11px;letter-spacing:.08em">TUNE-UP NOTEBOOK • NO. 02 • GRAND MARQUIS 4.6L</p>
+    </footer>
+  </div>
+</div>
+<script>
+var unit='ft';
+function setUnit(u){
+  unit=u;
+  document.getElementById('btnFt').classList.toggle('active', u==='ft');
+  document.getElementById('btnNm').classList.toggle('active', u==='nm');
+  var els=document.querySelectorAll('[data-ft]');
+  for(var i=0;i<els.length;i++){
+    var ft=els[i].getAttribute('data-ft'), nm=els[i].getAttribute('data-nm');
+    els[i].textContent = (u==='ft') ? (ft+' lb-ft') : (nm+' Nm');
+  }
+}
+function filterParts(btn){
+  var pills=document.querySelectorAll('[data-filter]');
+  for(var i=0;i<pills.length;i++) pills[i].classList.remove('active');
+  btn.classList.add('active');
+  var f=btn.getAttribute('data-filter');
+  var cards=document.querySelectorAll('#partsGrid .part');
+  for(var j=0;j<cards.length;j++){
+    cards[j].style.display = (f==='all' || cards[j].getAttribute('data-cat')===f) ? '' : 'none';
+  }
+}
+function toggleStep(btn){
+  var li=btn.closest('.step');
+  li.classList.toggle('done');
+  btn.textContent = li.classList.contains('done') ? 'Done ✓ — tap to undo' : 'Mark done';
+  var total=document.querySelectorAll('#stepsList .step').length;
+  var done=document.querySelectorAll('#stepsList .step.done').length;
+  document.getElementById('progressLine').textContent = done+' / '+total+' steps marked — progress lives on this page only, resets on reload.';
+}
+/* Cylinder map + firing order */
+var firing=[1,3,7,2,6,5,4,8];
+var fireIdx=-1;
+function buildBank(elId, nums){
+  var el=document.getElementById(elId);
+  nums.forEach(function(n){
+    var d=document.createElement('div'); d.className='cyl'; d.id='cyl'+n;
+    d.innerHTML='<b>'+n+'</b><span>Cyl '+n+'</span>';
+    el.appendChild(d);
+  });
+}
+buildBank('bank1',[1,2,3,4]);
+buildBank('bank2',[5,6,7,8]);
+function stepFiring(){
+  if(fireIdx>=0 && fireIdx<firing.length){
+    var prev=document.getElementById('cyl'+firing[fireIdx]);
+    if(prev){ prev.classList.remove('active'); prev.classList.add('done'); }
+  }
+  fireIdx++;
+  if(fireIdx>=firing.length){
+    document.getElementById('fireStatus').textContent='Done — full firing order walked: 1 – 3 – 7 – 2 – 6 – 5 – 4 – 8. Tap Reset to go again.';
+    return;
+  }
+  var cur=document.getElementById('cyl'+firing[fireIdx]);
+  if(cur) cur.classList.add('active');
+  document.getElementById('fireStatus').textContent='Firing '+(fireIdx+1)+' of 8: Cylinder '+firing[fireIdx]+'  •  Order: 1 – 3 – 7 – 2 – 6 – 5 – 4 – 8';
+}
+function resetFiring(){
+  fireIdx=-1;
+  var all=document.querySelectorAll('.cyl');
+  for(var i=0;i<all.length;i++) all[i].classList.remove('active','done');
+  document.getElementById('fireStatus').textContent='Firing order: 1 – 3 – 7 – 2 – 6 – 5 – 4 – 8  •  Tap Next to walk it';
+}
+</script>
+</body>
+</html>

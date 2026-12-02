@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <title>Torque Notebook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      :root {
+        --desk: #cfc4ae;
+        --desk-edge: #b7a888;
+        --paper: #fffdf3;
+        --paper-shade: #f7f1dc;
+        --line-blue: #b9d2ea;
+        --margin-red: #ef9a93;
+        --ink: #1d2b4f;
+        --ink-soft: #33436e;
+        --ink-faded: #5a678a;
+        --red-pen: #c22f24;
+        --blue-pen: #2456a6;
+        --green-pen: #1e7a3c;
+        --highlight: rgba(255, 225, 92, .55);
+        --highlight-green: rgba(140, 230, 160, .45);
+        --sticky-yellow: #fff3a3;
+        --sticky-pink: #ffd9e2;
+        --sticky-blue: #cfe6ff;
+        --tape: rgba(238, 226, 178, .82);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root { --desk: #241f19; --desk-edge: #171310; }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Kalam", "Comic Sans MS", cursive;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 900px 300px at 15% -50px, rgba(255,255,255,.28), transparent 60%),
+          repeating-linear-gradient(93deg, rgba(0,0,0,.025) 0 2px, transparent 2px 90px),
+          linear-gradient(160deg, var(--desk), var(--desk-edge));
+        min-height: 100vh;
+        padding: 18px 10px 44px;
+      }
+
+      /* ============ NOTEBOOK SHELL ============ */
+      .notebook {
+        position: relative;
+        max-width: 1020px;
+        margin: 0 auto;
+        background: var(--paper);
+        border-radius: 6px 18px 18px 6px;
+        box-shadow: 0 2px 0 rgba(0,0,0,.12), 0 24px 50px rgba(30,20,5,.38), 0 4px 14px rgba(30,20,5,.25);
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        overflow: hidden;
+      }
+      /* spiral binding */
+      .binding {
+        background: linear-gradient(90deg, #e9e2cd, #fbf7e8 55%, #efe8d2);
+        border-right: 2px solid #ddd2b4;
+        background-image: radial-gradient(circle at 50% 24px, #fffdf3 7px, #cbbfa0 8.5px, rgba(0,0,0,.28) 10px, transparent 11px);
+        background-size: 100% 52px;
+        background-repeat: repeat-y;
+        position: relative;
+      }
+      .binding::after {
+        content: "";
+        position: absolute; inset: 0;
+        background-image: radial-gradient(ellipse 16px 5px at 62% 24px, transparent 60%, rgba(70,70,80,.55) 62%, rgba(70,70,80,.15) 78%, transparent 82%);
+        background-size: 100% 52px;
+        background-repeat: repeat-y;
+      }
+      /* ruled paper */
+      .paper {
+        position: relative;
+        padding: 30px 30px 54px 34px;
+        background-image: linear-gradient(transparent 31px, var(--line-blue) 31.5px, transparent 32.5px);
+        background-size: 100% 32px;
+        background-position: 0 12px;
+        min-width: 0;
+      }
+      .paper::before {
+        content: "";
+        position: absolute; top: 0; bottom: 0; left: 14px;
+        width: 2px;
+        background: var(--margin-red);
+        opacity: .75;
+      }
+      .paper::after { /* coffee ring */
+        content: "";
+        position: absolute; top: 118px; right: 26px;
+        width: 92px; height: 92px; border-radius: 50%;
+        border: 7px solid rgba(146, 96, 38, .13);
+        box-shadow: inset 0 0 0 2px rgba(146,96,38,.06);
+        pointer-events: none;
+        transform: rotate(8deg);
+      }
+
+      /* ============ TYPE ============ */
+      h1, h2, h3 { font-family: "Caveat", cursive; color: var(--ink); margin: 0; line-height: 1.05; }
+      h1 { font-size: clamp(2.5rem, 7vw, 4rem); font-weight: 700; letter-spacing: .01em; }
+      h2 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 700; }
+      h3 { font-size: 1.55rem; font-weight: 700; }
+      p { margin: 0; line-height: 1.5; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .red { color: var(--red-pen); }
+      .blue { color: var(--blue-pen); }
+      .green { color: var(--green-pen); }
+      .small { font-size: .92rem; color: var(--ink-soft); }
+      .squiggle { text-decoration: underline wavy var(--red-pen) 2px; text-underline-offset: 5px; }
+      .hl { background: linear-gradient(transparent 55%, var(--highlight) 55%, var(--highlight) 94%, transparent 94%); padding: 0 2px; }
+      .hl-g { background: linear-gradient(transparent 55%, var(--highlight-green) 55%, var(--highlight-green) 94%, transparent 94%); padding: 0 2px; }
+      .circled {
+        border: 2px solid var(--red-pen);
+        border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+        padding: 0 .35em;
+        display: inline-block;
+        transform: rotate(-1deg);
+      }
+
+      /* ============ HEADER ============ */
+      .kicker {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: .78rem; letter-spacing: .16em; text-transform: uppercase;
+        color: var(--ink-faded);
+        display: flex; flex-wrap: wrap; gap: 6px 18px;
+        margin-bottom: 6px;
+      }
+      .title-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 22px; }
+      .title-sub { font-family: "Caveat", cursive; font-size: clamp(1.3rem, 3.4vw, 1.7rem); color: var(--red-pen); transform: rotate(-1.2deg); }
+      .lede { font-size: 1.08rem; color: var(--ink-soft); max-width: 62ch; margin-top: 10px; }
+      .lede b { color: var(--ink); }
+
+      /* taped spec card */
+      .id-card {
+        position: relative;
+        margin: 26px 0 6px;
+        background: #fffef9;
+        border: 1.5px solid #d8cfb2;
+        box-shadow: 2px 4px 10px rgba(60,45,10,.14);
+        transform: rotate(-.6deg);
+        padding: 18px 20px 14px;
+        max-width: 660px;
+      }
+      .id-card::before, .tape::before {
+        content: "";
+        position: absolute; top: -13px; left: 50%;
+        width: 118px; height: 26px;
+        transform: translateX(-50%) rotate(-2deg);
+        background: var(--tape);
+        box-shadow: 0 1px 3px rgba(0,0,0,.12);
+        border-left: 1px dashed rgba(0,0,0,.12);
+        border-right: 1px dashed rgba(0,0,0,.12);
+      }
+      .id-card h3 { margin-bottom: 6px; }
+      .id-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2px 26px; font-size: 1rem; }
+      .id-grid .mono { font-size: .94rem; font-weight: 600; }
+      .id-grid span.lbl { color: var(--ink-faded); font-size: .86rem; display: block; line-height: 1.2; }
+
+      /* sticky notes */
+      .stickies { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 30px 0 4px; }
+      .sticky {
+        position: relative;
+        padding: 30px 18px 16px;
+        font-size: .99rem; line-height: 1.45;
+        box-shadow: 3px 6px 12px rgba(50,35,5,.22);
+        min-height: 150px;
+      }
+      .sticky::before {
+        content: ""; position: absolute; top: 0; left: 50%;
+        width: 92px; height: 22px; transform: translateX(-50%);
+        background: var(--tape); box-shadow: 0 1px 2px rgba(0,0,0,.1);
+      }
+      .sticky h3 { font-size: 1.45rem; margin-bottom: 4px; }
+      .sticky.yellow { background: linear-gradient(175deg, #fff7ae, var(--sticky-yellow)); transform: rotate(-1.6deg); }
+      .sticky.pink { background: linear-gradient(175deg, #ffe3ec, var(--sticky-pink)); transform: rotate(1.3deg); }
+      .sticky.blue { background: linear-gradient(175deg, #dcefff, var(--sticky-blue)); transform: rotate(-.8deg); }
+      .sticky ul { margin: 4px 0 0; padding-left: 20px; }
+      .sticky li { margin: 3px 0; }
+      .sticky .mono { font-weight: 600; font-size: .93rem; }
+
+      /* ============ SECTIONS ============ */
+      section { margin-top: 46px; position: relative; }
+      .sec-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; border-bottom: 2.5px solid var(--ink); padding-bottom: 2px; margin-bottom: 14px; }
+      .sec-head .pg { font-family: "IBM Plex Mono", monospace; font-size: .78rem; letter-spacing: .12em; color: var(--red-pen); text-transform: uppercase; }
+      .sec-head .note { font-family: "Caveat", cursive; font-size: 1.25rem; color: var(--blue-pen); }
+
+      .sketch-box {
+        border: 2px solid var(--ink);
+        border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px;
+        background: rgba(255,255,255,.55);
+        padding: 16px 18px 12px;
+        margin: 14px 0;
+      }
+      .sketch-box.alt { border-radius: 14px 255px 14px 225px / 225px 14px 255px 14px; }
+      .sketch-box h3 { margin-bottom: 2px; }
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 30px; }
+      @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+
+      /* controls */
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 4px; }
+      .btn {
+        font-family: "Caveat", cursive; font-size: 1.25rem; font-weight: 700;
+        color: var(--ink); background: #fffef8;
+        border: 2px solid var(--ink);
+        border-radius: 225px 14px 255px 14px / 14px 255px 14px 225px;
+        padding: 6px 20px 8px; cursor: pointer;
+        box-shadow: 2px 2px 0 var(--ink);
+        transition: transform .08s ease, box-shadow .08s ease;
+      }
+      .btn:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+      .btn:active { transform: translate(1px,1px); box-shadow: 0 0 0 var(--ink); }
+      .btn.primary { background: var(--ink); color: #fffdf3; }
+      .btn.small { font-size: 1.1rem; padding: 3px 14px 5px; }
+      .step-readout { font-family: "IBM Plex Mono", monospace; font-size: .9rem; color: var(--ink-soft); min-height: 1.4em; }
+      .step-readout b { color: var(--red-pen); }
+
+      .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fffef8; }
+      .seg button {
+        font-family: "IBM Plex Mono", monospace; font-size: .86rem; font-weight: 600;
+        border: 0; background: transparent; color: var(--ink-soft);
+        padding: 8px 16px; cursor: pointer; min-height: 2.75rem;
+      }
+      .seg button + button { border-left: 2px solid var(--ink); }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: #fffdf3; }
+      .seg-label { font-family: "Caveat", cursive; font-size: 1.2rem; font-weight: 700; }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        font-family: "Kalam", cursive; font-size: .95rem;
+        border: 1.8px solid var(--ink-soft); color: var(--ink-soft);
+        background: transparent; border-radius: 999px; padding: 6px 16px; cursor: pointer; min-height: 2.75rem;
+      }
+      .chip[aria-pressed="true"] { background: var(--highlight); border-color: var(--ink); color: var(--ink); font-weight: 700; }
+
+      /* diagrams */
+      .diagram { width: 100%; height: auto; display: block; }
+      .diagram .bolt { fill: #fffef8; stroke: var(--ink); stroke-width: 2.2; transition: fill .25s ease, r .25s ease; }
+      .diagram .bolt-num { font-family: "IBM Plex Mono", monospace; font-weight: 600; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+      .diagram .bolt.done { fill: #ffe9a8; }
+      .diagram .bolt.now { fill: var(--red-pen); }
+      .diagram .bolt.now + .bolt-num, .diagram text.now { fill: #fff; }
+      .diagram .cyl { fill: #fffef8; stroke: var(--ink); stroke-width: 2.2; transition: fill .2s ease; }
+      .diagram .cyl.firing { fill: var(--red-pen); }
+      .diagram .cyl.fired { fill: #ffe9a8; }
+      .diagram .lbl { font-family: "Caveat", cursive; fill: var(--ink-soft); }
+      .diagram .lbl-mono { font-family: "IBM Plex Mono", monospace; fill: var(--ink-soft); }
+      .fig-cap { font-family: "Caveat", cursive; font-size: 1.2rem; color: var(--blue-pen); text-align: center; margin-top: 2px; }
+
+      .steps-list { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: st; }
+      .steps-list li { position: relative; padding: 5px 0 5px 42px; line-height: 1.45; }
+      .steps-list li::before {
+        counter-increment: st; content: counter(st);
+        position: absolute; left: 0; top: 2px;
+        width: 30px; height: 30px;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .95rem;
+        display: grid; place-items: center;
+        border: 2px solid var(--ink); border-radius: 50% 46% 52% 48% / 48% 52% 46% 54%;
+        background: #fffef8;
+      }
+      .steps-list .mono { font-weight: 600; }
+
+      /* ============ TABLE ============ */
+      .table-wrap { margin-top: 8px; }
+      table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+      thead th {
+        font-family: "Caveat", cursive; font-size: 1.35rem; text-align: left;
+        border-bottom: 2.5px solid var(--ink); padding: 4px 10px 2px 2px;
+      }
+      tbody td { padding: 8px 10px 7px 2px; border-bottom: 1.5px solid var(--line-blue); vertical-align: top; line-height: 1.4; }
+      tbody tr[data-group] { transition: opacity .2s ease; }
+      tbody tr.hidden-row { display: none; }
+      td.spec { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .95rem; white-space: nowrap; color: var(--ink); }
+      td .sub { display: block; font-family: "Kalam", cursive; font-weight: 400; font-size: .88rem; color: var(--ink-faded); white-space: normal; }
+      td.fastener { font-weight: 700; }
+      td.fastener .where { display: block; font-weight: 400; font-size: .88rem; color: var(--ink-faded); }
+      .tag {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: .68rem; font-weight: 600;
+        letter-spacing: .06em; text-transform: uppercase;
+        border: 1.5px solid currentColor; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px;
+      }
+      .tag.tty { color: var(--red-pen); }
+      .tag.angle { color: var(--blue-pen); }
+      tr.grp-row td {
+        font-family: "Caveat", cursive; font-size: 1.4rem; font-weight: 700; color: var(--blue-pen);
+        border-bottom: 2px solid var(--ink-soft); padding-top: 18px;
+      }
+      @media (max-width: 640px) {
+        table, tbody, tr, td { display: block; width: 100%; }
+        thead { display: none; }
+        tbody td { border-bottom: 0; padding: 2px 2px; }
+        tbody tr[data-group] { border-bottom: 1.5px solid var(--line-blue); padding: 8px 0; }
+        tr.grp-row td { border-bottom: 2px solid var(--ink-soft); }
+        td.spec { font-size: 1.02rem; white-space: normal; overflow-wrap: break-word; }
+      }
+
+      /* rules / checklist */
+      .rules { list-style: none; margin: 6px 0 0; padding: 0; }
+      .rules li { position: relative; padding: 6px 0 6px 36px; line-height: 1.5; }
+      .rules li::before {
+        content: ""; position: absolute; left: 2px; top: 9px;
+        width: 17px; height: 17px;
+        border: 2.2px solid var(--ink);
+        border-radius: 4px 6px 5px 7px / 6px 4px 7px 5px;
+        background: rgba(255,255,255,.6);
+      }
+      .rules li::after {
+        content: "✓"; position: absolute; left: 4px; top: -1px;
+        font-family: "Caveat", cursive; font-weight: 700; font-size: 1.7rem; color: var(--red-pen);
+        transform: rotate(-6deg);
+      }
+      .rules .mono { font-weight: 600; }
+
+      .margin-note {
+        font-family: "Caveat", cursive; font-size: 1.3rem; color: var(--red-pen);
+        transform: rotate(-1deg); margin: 12px 0;
+      }
+      .arrow-note { font-family: "Caveat", cursive; font-size: 1.25rem; color: var(--blue-pen); }
+
+      footer.foot {
+        margin-top: 52px; border-top: 2px dashed var(--ink-faded); padding-top: 14px;
+        font-size: .92rem; color: var(--ink-faded); line-height: 1.55;
+      }
+      footer.foot .mono { font-size: .84rem; }
+
+      @media (max-width: 640px) {
+        body { padding: 10px 4px 30px; }
+        .notebook { grid-template-columns: 26px 1fr; border-radius: 4px 12px 12px 4px; }
+        .binding { background-size: 100% 40px; background-position: 50% 18px; }
+        .binding::after { background-size: 100% 40px; background-position: 62% 18px; }
+        .paper { padding: 22px 16px 40px 22px; }
+        .paper::before { left: 8px; }
+        .paper::after { width: 64px; height: 64px; top: 96px; right: 10px; }
+        .stickies { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn, .diagram .bolt, .diagram .cyl { transition: none; }
+      }
+      @media print {
+        body { background: #fff; padding: 0; }
+        .notebook { box-shadow: none; }
+        .controls, .chips { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="notebook">
+      <div class="binding" aria-hidden="true"></div>
+      <div class="paper">
+
+        <!-- ================= HEADER ================= -->
+        <div class="kicker">
+          <span>Shop notebook — page 1</span>
+          <span>Panther platform</span>
+          <span class="mono">VIN W · 281 cu in</span>
+        </div>
+        <div class="title-row">
+          <h1>Torque Notebook</h1>
+          <span class="title-sub">— every bolt, in the right order!</span>
+        </div>
+        <p class="lede">
+          For the <b>2005 Mercury Grand Marquis 4.6L SOHC 2-valve V8</b>. Sequences drawn out,
+          torque specs in pen, and the warnings underlined twice — because on this motor,
+          <b>the order you tighten matters as much as the number.</b> Work center-out, in stages,
+          and never rush a torque-to-yield bolt.
+        </p>
+
+        <div class="id-card tape">
+          <h3>Engine ID — taped in so I stop forgetting</h3>
+          <div class="id-grid">
+            <p><span class="lbl">Motor</span> 4.6L SOHC 2V V8 · <span class="mono">281 cu in</span></p>
+            <p><span class="lbl">Power</span> <span class="mono">224 hp · 275 lb-ft</span></p>
+            <p><span class="lbl">Firing order</span> <span class="mono">1-3-7-2-6-5-4-8</span></p>
+            <p><span class="lbl">Ignition</span> Coil-on-plug, no wires, no distributor</p>
+            <p><span class="lbl">Plugs</span> Motorcraft SP-493 · gap <span class="mono">.054"</span></p>
+            <p><span class="lbl">Fuel</span> 87 octane min · compression <span class="mono">9.4 : 1</span></p>
+          </div>
+        </div>
+
+        <div class="stickies">
+          <div class="sticky yellow">
+            <h3 class="red">⚠ Plugs — read twice!</h3>
+            <p>These heads hold plugs with only <b>4–5 threads</b> in aluminum. Over-torque one and it blows clean out of the head.</p>
+            <ul>
+              <li><span class="mono">13 lb-ft</span> dry — <b>15 max</b>. Never 22–25, that's later heads.</li>
+              <li>Cold engine only. Hand-start every plug.</li>
+              <li>Blow the wells out with air <i>before</i> the plug comes out.</li>
+            </ul>
+          </div>
+          <div class="sticky pink">
+            <h3>TTY = new bolts. Always.</h3>
+            <p>Head bolts, crank pulley bolt, main &amp; rod bolts are <b>torque-to-yield</b> — they stretch on purpose. Reuse one and it can snap or let go later. New bolts, oiled threads, angle gauge ready.</p>
+          </div>
+          <div class="sticky blue">
+            <h3>The 3-pass habit</h3>
+            <p>Unless a spec says otherwise, sneak up on it:</p>
+            <ul>
+              <li>Pass 1 — <span class="mono">~30%</span> of spec, full sequence</li>
+              <li>Pass 2 — <span class="mono">~60%</span>, full sequence again</li>
+              <li>Pass 3 — <span class="mono">100%</span>, then one more lap to confirm</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ================= CYLINDER MAP + FIRING ORDER ================= -->
+        <section aria-labelledby="map-h">
+          <div class="sec-head">
+            <h2 id="map-h">First — know your cylinders</h2>
+            <span class="pg">Fig. 1</span>
+            <span class="note">Ford numbers the banks, not across!</span>
+          </div>
+          <p class="small" style="font-size:1rem; color:var(--ink-soft);">
+            Bank 1 is the passenger side, <span class="mono">1-2-3-4</span> front to back.
+            Bank 2 is the driver side, <span class="mono">5-6-7-8</span> front to back.
+            Mix this up and you'll chase a misfire on the wrong head all night.
+          </p>
+          <div class="sketch-box">
+            <svg class="diagram" id="cylDiagram" viewBox="0 0 560 340" role="img" aria-label="Top view of the V8 showing cylinder numbering: passenger bank 1 to 4 front to back, driver bank 5 to 8 front to back">
+              <text x="280" y="24" text-anchor="middle" class="lbl" font-size="21">↑ FRONT OF CAR ↑</text>
+              <text x="16" y="52" text-anchor="start" class="lbl" font-size="16">DRIVER · BANK 2</text>
+              <text x="544" y="52" text-anchor="end" class="lbl" font-size="16">PASSENGER · BANK 1</text>
+              <!-- block outline -->
+              <rect x="150" y="62" width="260" height="248" rx="14" fill="none" stroke="#1d2b4f" stroke-width="2" stroke-dasharray="7 5" opacity=".55"/>
+              <text x="280" y="330" text-anchor="middle" class="lbl" font-size="19">↓ FIREWALL ↓</text>
+              <!-- cylinders injected by JS -->
+              <g id="cylGroup"></g>
+            </svg>
+            <p class="fig-cap">Top view, looking down at the motor. Front of the engine is at the top of the page.</p>
+            <div class="controls">
+              <button class="btn primary" id="fireBtn" type="button">▶&nbsp; Fire it — 1-3-7-2-6-5-4-8</button>
+              <button class="btn" id="fireReset" type="button">Reset</button>
+              <span class="step-readout" id="fireReadout" role="status">Tap “Fire it” and watch the order jump banks — that's the 4.6 rhythm.</span>
+            </div>
+          </div>
+          <p class="margin-note">↳ #4 (pass. rear) and #8 (driver rear) are the knuckle-busters. #8's coil bolt wants a 7&nbsp;mm wrench — the fuel rail blocks a socket.</p>
+        </section>
+
+        <!-- ================= HEAD SEQUENCE ================= -->
+        <section aria-labelledby="head-h">
+          <div class="sec-head">
+            <h2 id="head-h">Cylinder head sequence</h2>
+            <span class="pg">Fig. 2</span>
+            <span class="note">center-out, both heads same pattern</span>
+          </div>
+          <p style="color:var(--ink-soft);">Ten bolts per head, two rows of five. Start in the middle and spiral out so the head seats flat and the gasket crushes evenly. Same pattern mirrored on the other bank. <span class="hl">New TTY bolts — no exceptions.</span></p>
+          <div class="sketch-box alt">
+            <svg class="diagram" id="headDiagram" viewBox="0 0 560 210" role="img" aria-label="Cylinder head bolt tightening sequence diagram, ten bolts in two rows, tightened center out from 1 to 10"></svg>
+            <p class="fig-cap">Numbers are the <u>order</u>, not the bolt's position name. Walk it with the buttons:</p>
+            <div class="controls">
+              <button class="btn primary" data-step-btn="head" type="button">Next bolt →</button>
+              <button class="btn" data-play-btn="head" type="button">▶ Play sequence</button>
+              <button class="btn" data-reset-btn="head" type="button">Reset</button>
+              <span class="step-readout" id="headReadout" role="status">Bolt 0 of 10 — start at the center.</span>
+            </div>
+          </div>
+          <ol class="steps-list">
+            <li>Seat the head, hand-start all 10 new bolts. In sequence, torque them to <span class="mono torque" data-both="30 lb-ft · 40 Nm" data-imp="30 lb-ft" data-met="40 Nm">30 lb-ft · 40 Nm</span>.</li>
+            <li>Same sequence, turn each bolt an extra <span class="mono">+90°</span>.</li>
+            <li>Same sequence, <span class="mono">+90°</span> again. Done — <span class="red"><b>do not</b></span> back them off after this. Three stages, that's the whole procedure: <span class="mono">40 Nm, +90°, +90°</span> — no loosen-a-full-turn step.</li>
+          </ol>
+          <p class="arrow-note">Removal is the opposite discipline: crack them loose in <i>reverse</i> order, a quarter-turn at a time, cold engine — or the head warps.</p>
+        </section>
+
+        <!-- ================= INTAKE SEQUENCE ================= -->
+        <section aria-labelledby="intake-h">
+          <div class="sec-head">
+            <h2 id="intake-h">Intake manifold sequence</h2>
+            <span class="pg">Fig. 3</span>
+            <span class="note">plastic intake — gentle hands!</span>
+          </div>
+          <p style="color:var(--ink-soft);">The composite intake cracks if you horse one corner down first. Center-out again, two light passes, and stop at spec — <span class="hl">18 lb-ft is all it gets.</span> While it's off, eyeball the coolant crossover at the front: it cracks between 90k–150k and starts as a coolant smell and a slow loss.</p>
+          <div class="sketch-box">
+            <svg class="diagram" id="intakeDiagram" viewBox="0 0 560 250" role="img" aria-label="Intake manifold bolt tightening sequence diagram, bolts tightened center out"></svg>
+            <p class="fig-cap">Top view of the intake. Plenum in the middle, bolts around the flange.</p>
+            <div class="controls">
+              <button class="btn primary" data-step-btn="intake" type="button">Next bolt →</button>
+              <button class="btn" data-play-btn="intake" type="button">▶ Play sequence</button>
+              <button class="btn" data-reset-btn="intake" type="button">Reset</button>
+              <span class="step-readout" id="intakeReadout" role="status">Bolt 0 of 10 — start at the center.</span>
+            </div>
+          </div>
+          <ol class="steps-list">
+            <li>New gaskets, clean dry sealing surfaces. Hand-start every bolt.</li>
+            <li>Pass 1 in sequence: <span class="mono torque" data-both="18 lb-in · 2 Nm" data-imp="18 lb-in" data-met="2 Nm">18 lb-in · 2 Nm</span> — barely more than finger-tight, just seating it. (Not 12 Nm — that was wrong in the old notes.)</li>
+            <li>Pass 2 in sequence: <span class="mono torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span>. Walk the sequence once more at spec to confirm none relaxed.</li>
+            <li><b>Upper plenum is its own joint, its own sequence</b> — don't borrow the numbers above. Plenum bolts: Pass 1 <span class="mono torque" data-both="18 lb-in · 2 Nm" data-imp="18 lb-in" data-met="2 Nm">18 lb-in · 2 Nm</span>, then Pass 2 <span class="mono torque" data-both="89 lb-in · 10 Nm" data-imp="89 lb-in" data-met="10 Nm">89 lb-in · 10 Nm</span>. Final is 10 Nm, not 25.</li>
+          </ol>
+        </section>
+
+        <!-- ================= VALVE COVER + LUG ================= -->
+        <section aria-labelledby="misc-h">
+          <div class="sec-head">
+            <h2 id="misc-h">Valve covers &amp; wheels</h2>
+            <span class="pg">Fig. 4</span>
+            <span class="note">the two you'll actually touch most</span>
+          </div>
+          <div class="cols">
+            <div class="sketch-box">
+              <h3>Valve (cam) covers</h3>
+              <p class="small" style="font-size:.98rem;">Work from the <b>center bolts outward</b> to the ends, alternating sides — like lacing a boot. Spec is inch-pounds, not foot-pounds:</p>
+              <p style="margin-top:8px; font-size:1.15rem;"><span class="circled mono torque" data-both="71–106 lb-in · 8–12 Nm" data-imp="71–106 lb-in" data-met="8–12 Nm">71–106 lb-in · 8–12 Nm</span></p>
+              <p class="small" style="margin-top:8px;">Crank them like lug nuts and you'll split the cover or squeeze the gasket out and earn an oil leak on the exhaust manifold.</p>
+            </div>
+            <div class="sketch-box alt">
+              <h3>Lug nuts — star pattern</h3>
+              <svg class="diagram" id="lugDiagram" viewBox="0 0 260 210" role="img" aria-label="Five lug nut star tightening pattern: 1, 3, 5, 2, 4" style="max-width:280px; margin:0 auto;"></svg>
+              <div class="controls" style="justify-content:center;">
+                <button class="btn small primary" data-step-btn="lug" type="button">Next lug →</button>
+                <button class="btn small" data-reset-btn="lug" type="button">Reset</button>
+              </div>
+              <p class="step-readout" id="lugReadout" role="status" style="text-align:center;">Lug 0 of 5</p>
+              <p style="text-align:center; margin-top:4px;"><span class="mono torque" data-both="100 lb-ft · 135 Nm" data-imp="100 lb-ft" data-met="135 Nm">100 lb-ft · 135 Nm</span> — snug in star, torque in star, re-check after 25 miles.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= MASTER TABLE ================= -->
+        <section aria-labelledby="table-h">
+          <div class="sec-head">
+            <h2 id="table-h">The master spec sheet</h2>
+            <span class="pg">Tape this to the toolbox</span>
+          </div>
+          <div class="controls" style="justify-content:space-between;">
+            <div>
+              <span class="seg-label" id="unitLbl">Show:&nbsp;</span>
+              <span class="seg" role="group" aria-labelledby="unitLbl">
+                <button type="button" data-unit="both" aria-pressed="true">Both</button>
+                <button type="button" data-unit="imp" aria-pressed="false">lb-ft</button>
+                <button type="button" data-unit="met" aria-pressed="false">Nm</button>
+              </span>
+            </div>
+          </div>
+          <div class="chips" role="group" aria-label="Filter specs by area">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">All specs</button>
+            <button class="chip" type="button" data-filter="tuneup" aria-pressed="false">Tune-up</button>
+            <button class="chip" type="button" data-filter="topend" aria-pressed="false">Top end</button>
+            <button class="chip" type="button" data-filter="front" aria-pressed="false">Front / timing</button>
+            <button class="chip" type="button" data-filter="bottom" aria-pressed="false">Bottom end</button>
+            <button class="chip" type="button" data-filter="exhaust" aria-pressed="false">Exhaust</button>
+          </div>
+
+          <div class="table-wrap">
+            <table aria-label="Torque specifications for the 2005 Grand Marquis 4.6L V8">
+              <thead>
+                <tr><th scope="col">Fastener</th><th scope="col">Torque</th><th scope="col">Notebook note</th></tr>
+              </thead>
+              <tbody id="specBody">
+                <tr class="grp-row" data-grp="tuneup"><td colspan="3">Tune-up &amp; service — the jobs from the checklist</td></tr>
+                <tr data-group="tuneup">
+                  <td class="fastener">Spark plugs <span class="where">Motorcraft SP-493 · gap .054"</span></td>
+                  <td class="spec"><span class="torque" data-both="13 lb-ft · 18 Nm" data-imp="13 lb-ft" data-met="18 Nm">13 lb-ft · 18 Nm</span><span class="sub">15 lb-ft absolute max, dry</span></td>
+                  <td><span class="red"><b>Cold engine, hand-start.</b></span> Only 4–5 threads in the head — see the yellow sticky. Light nickel anti-seize on threads only if you use it at all; drop to the low end of spec if you do.</td>
+                </tr>
+                <tr data-group="tuneup">
+                  <td class="fastener">Coil-on-plug bolt <span class="where">1 per coil · 7 mm head</span></td>
+                  <td class="spec"><span class="torque" data-both="53 lb-in · 6 Nm" data-imp="53 lb-in" data-met="6 Nm">53 lb-in · 6 Nm</span></td>
+                  <td>Snug is the whole job. Dielectric grease in the boot, not on the bolt. #8 needs a 7&nbsp;mm wrench — rail's in the way.</td>
+                </tr>
+                <tr data-group="tuneup">
+                  <td class="fastener">Oil drain plug</td>
+                  <td class="spec"><span class="torque" data-both="10 lb-ft · 14 Nm" data-imp="10 lb-ft" data-met="14 Nm">10 lb-ft · 14 Nm</span></td>
+                  <td>New crush washer if it weeps. Oil is 5W-20, <span class="mono">6.0 qt</span> with an FL-820-S filter — filter goes on hand-tight + ¾ turn, no wrench.</td>
+                </tr>
+                <tr data-group="tuneup">
+                  <td class="fastener">Fuel rail bolts</td>
+                  <td class="spec"><span class="torque" data-both="89 lb-in · 10 Nm" data-imp="89 lb-in" data-met="10 Nm">89 lb-in · 10 Nm</span></td>
+                  <td>Only if you lift the rail for the rear plugs. Lube injector O-rings with clean oil going back on.</td>
+                </tr>
+                <tr data-group="tuneup">
+                  <td class="fastener">Throttle body bolts</td>
+                  <td class="spec"><span class="torque" data-both="89 lb-in · 10 Nm" data-imp="89 lb-in" data-met="10 Nm">89 lb-in · 10 Nm</span></td>
+                  <td>Criss-cross. While it's off: clean the bore + MAF with MAF cleaner only.</td>
+                </tr>
+
+                <tr class="grp-row" data-grp="topend"><td colspan="3">Top end — heads, covers, intake</td></tr>
+                <tr data-group="topend">
+                  <td class="fastener">Cylinder head bolts <span class="tag tty">TTY · new</span><span class="tag angle">angle</span></td>
+                  <td class="spec"><span class="torque" data-both="30 lb-ft + 90° + 90°" data-imp="30 lb-ft + 90° + 90°" data-met="40 Nm + 90° + 90°">30 lb-ft + 90° + 90°</span></td>
+                  <td>Full walk-through in Fig. 2 above. Three stages — <span class="mono">40 Nm, +90°, +90°</span> — sequence every single stage, new TTY bolts only, and no loosen-360° step. Never run one bolt all the way home at once.</td>
+                </tr>
+                <tr data-group="topend">
+                  <td class="fastener">Intake manifold bolts <span class="where">manifold to cylinder head</span></td>
+                  <td class="spec"><span class="torque" data-both="18 lb-in → 18 lb-ft" data-imp="18 lb-in → 18 lb-ft" data-met="2 Nm → 25 Nm">18 lb-in → 18 lb-ft</span><span class="sub">Pass 1: 2 Nm (18 lb-in) · Pass 2: 25 Nm (18 lb-ft)</span></td>
+                  <td>Center-out sequence, Fig. 3. Two passes — Pass 1 is only 2 Nm, just seating it. Plastic intake — no “one extra grunt.”</td>
+                </tr>
+                <tr data-group="topend">
+                  <td class="fastener">Upper plenum bolts <span class="where">plenum to intake manifold</span></td>
+                  <td class="spec"><span class="torque" data-both="18 lb-in → 89 lb-in" data-imp="18 lb-in → 89 lb-in" data-met="2 Nm → 10 Nm">18 lb-in → 89 lb-in</span><span class="sub">Pass 1: 2 Nm (18 lb-in) · Pass 2: 10 Nm (89 lb-in)</span></td>
+                  <td>Its own joint, its own sequence — separate entry on purpose. Final is 10 Nm, <b>not</b> the manifold-to-head 25 Nm.</td>
+                </tr>
+                <tr data-group="topend">
+                  <td class="fastener">Valve (cam) cover bolts</td>
+                  <td class="spec"><span class="torque" data-both="71–106 lb-in · 8–12 Nm" data-imp="71–106 lb-in" data-met="8–12 Nm">71–106 lb-in · 8–12 Nm</span></td>
+                  <td>Center-out to the ends. Inch-pounds — set the small wrench.</td>
+                </tr>
+                <tr data-group="topend">
+                  <td class="fastener">Camshaft bearing caps / ladder</td>
+                  <td class="spec"><span class="torque" data-both="89 lb-in · 10 Nm" data-imp="89 lb-in" data-met="10 Nm">89 lb-in · 10 Nm</span></td>
+                  <td>Tighten evenly in sequence so the cam settles straight into the journals.</td>
+                </tr>
+                <tr data-group="topend">
+                  <td class="fastener">Thermostat housing bolts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>On the intake crossover — the crack-prone part. New O-ring, don't reuse the squished one.</td>
+                </tr>
+                <tr data-group="topend">
+                  <td class="fastener">EGR valve nuts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>New gasket. Tube nut gets a flare wrench so you don't round it.</td>
+                </tr>
+
+                <tr class="grp-row" data-grp="front"><td colspan="3">Front of engine — timing &amp; drive</td></tr>
+                <tr data-group="front">
+                  <td class="fastener">Crankshaft pulley bolt <span class="tag tty">TTY · new</span><span class="tag angle">angle</span></td>
+                  <td class="spec"><span class="torque" data-both="66 lb-ft → loosen 360° → 37 lb-ft + 90°" data-imp="66 lb-ft → loosen 360° → 37 lb-ft + 90°" data-met="90 Nm → loosen 360° → 50 Nm + 90°">66 lb-ft → loosen 360° → 37 lb-ft + 90°</span></td>
+                  <td>The big one. Hold the crank — never let the impact do the thinking. New bolt + washer.</td>
+                </tr>
+                <tr data-group="front">
+                  <td class="fastener">Camshaft sprocket bolt</td>
+                  <td class="spec"><span class="torque" data-both="89 lb-ft · 120 Nm" data-imp="89 lb-ft" data-met="120 Nm">89 lb-ft · 120 Nm</span></td>
+                  <td>Hold the cam with the proper flats/tool — don't load the timing chain to hold it.</td>
+                </tr>
+                <tr data-group="front">
+                  <td class="fastener">Timing chain cover bolts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>Work around the perimeter evenly. Studs go back in their original holes — map them on cardboard.</td>
+                </tr>
+                <tr data-group="front">
+                  <td class="fastener">Timing tensioner &amp; guide bolts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span><span class="sub">guides: 89 lb-in · 10 Nm</span></td>
+                  <td>Chain has no service interval — it lives on clean oil. Slap/rattle at startup = tensioners asking for help.</td>
+                </tr>
+                <tr data-group="front">
+                  <td class="fastener">Water pump bolts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>Criss-cross, new gasket/O-ring. Coolant is Motorcraft Gold, system holds <span class="mono">18.6 qt</span>.</td>
+                </tr>
+                <tr data-group="front">
+                  <td class="fastener">Belt tensioner &amp; idler bolts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>Inspect the belt at 60k, expect replacement 90k–100k if it's cracked or glazed.</td>
+                </tr>
+                <tr data-group="front">
+                  <td class="fastener">Alternator bolts</td>
+                  <td class="spec"><span class="torque" data-both="35 lb-ft · 48 Nm" data-imp="35 lb-ft" data-met="48 Nm">35 lb-ft · 48 Nm</span></td>
+                  <td>Battery disconnected first. Always.</td>
+                </tr>
+
+                <tr class="grp-row" data-grp="bottom"><td colspan="3">Bottom end — for the full-teardown days</td></tr>
+                <tr data-group="bottom">
+                  <td class="fastener">Main bearing cap bolts <span class="tag tty">TTY · new</span><span class="tag angle">angle</span></td>
+                  <td class="spec"><span class="torque" data-both="30 lb-ft + 90°" data-imp="30 lb-ft + 90°" data-met="40 Nm + 90°">30 lb-ft + 90°</span><span class="sub">vertical bolts · then jack screws 5 → 10 Nm (44 → 89 lb-in) · then side bolts 21 Nm (15 lb-ft)</span></td>
+                  <td>Corrected — the old page had the units swapped (30 Nm is <i>not</i> the spec; it's 40 Nm). Order matters: vertical cap bolts in sequence first, then back the jack screws out against the block, then the side bolts. New TTY vertical bolts.</td>
+                </tr>
+                <tr data-group="bottom">
+                  <td class="fastener">Connecting rod cap bolts <span class="tag tty">TTY · new</span><span class="tag angle">angle</span></td>
+                  <td class="spec"><span class="torque" data-both="⚠ UNVERIFIED for 2005" data-imp="⚠ UNVERIFIED for 2005" data-met="⚠ UNVERIFIED for 2005">⚠ UNVERIFIED for 2005</span><span class="sub">old note said 18 lb-ft + 60° — could not be confirmed, don't trust it</span></td>
+                  <td><span class="red"><b>Flagged, not guessed:</b></span> factory procedures for this engine family disagree by year and application (one assembly doc stages them 25 Nm → 40 Nm, +90°; another finishes at 43 Nm, +105°), and the 2005 Grand Marquis page itself couldn't be confirmed — so no number is printed here as certain. Check the 2005 factory manual before torquing a single rod bolt. Caps are matched to their rods — keep them paired and facing the right way.</td>
+                </tr>
+                <tr data-group="bottom">
+                  <td class="fastener">Oil pan bolts</td>
+                  <td class="spec"><span class="torque" data-both="11 lb-ft · 15 Nm" data-imp="11 lb-ft" data-met="15 Nm">11 lb-ft · 15 Nm</span></td>
+                  <td>Criss-cross from the middle. A dab of RTV only where the manual calls for it — front cover and rear seal joints.</td>
+                </tr>
+                <tr data-group="bottom">
+                  <td class="fastener">Flexplate to crankshaft</td>
+                  <td class="spec"><span class="torque" data-both="59 lb-ft · 80 Nm" data-imp="59 lb-ft" data-met="80 Nm">59 lb-ft · 80 Nm</span></td>
+                  <td>Star/criss-cross pattern, in stages — same habit as lug nuts.</td>
+                </tr>
+                <tr data-group="bottom">
+                  <td class="fastener">Transmission bellhousing bolts</td>
+                  <td class="spec"><span class="torque" data-both="35 lb-ft · 48 Nm" data-imp="35 lb-ft" data-met="48 Nm">35 lb-ft · 48 Nm</span></td>
+                  <td>4R70/75E. If the trans is out: Mercon V only, never plain Mercon — and no power flushes, drain-and-fill.</td>
+                </tr>
+                <tr data-group="bottom">
+                  <td class="fastener">Starter motor bolts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>Top bolt is the blind one. Patience, extensions, no swearing quota required but expected.</td>
+                </tr>
+
+                <tr class="grp-row" data-grp="exhaust"><td colspan="3">Exhaust</td></tr>
+                <tr data-group="exhaust">
+                  <td class="fastener">Exhaust manifold nuts</td>
+                  <td class="spec"><span class="torque" data-both="18 lb-ft · 25 Nm" data-imp="18 lb-ft" data-met="25 Nm">18 lb-ft · 25 Nm</span></td>
+                  <td>Center-out, two passes, new gaskets. Soak the studs in penetrating oil the night before — broken studs turn this into a weekend.</td>
+                </tr>
+                <tr data-group="exhaust">
+                  <td class="fastener">Manifold-to-pipe flange nuts</td>
+                  <td class="spec"><span class="torque" data-both="30 lb-ft · 41 Nm" data-imp="30 lb-ft" data-met="41 Nm">30 lb-ft · 41 Nm</span></td>
+                  <td>Alternate sides a few turns at a time so the flange pulls down square and seals.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="margin-note" id="filterEmpty" hidden>Nothing on this page for that filter — flip back to “All specs.”</p>
+        </section>
+
+        <!-- ================= RULES ================= -->
+        <section aria-labelledby="rules-h">
+          <div class="sec-head">
+            <h2 id="rules-h">House rules, written in pen</h2>
+            <span class="pg">Back page</span>
+          </div>
+          <ul class="rules">
+            <li><b>Sequence first, spec second.</b> A bolt at full torque in the wrong order still warps the part.</li>
+            <li><b>Hand-start everything.</b> If it won't spin in by fingers, the threads are crossed or dirty — stop and find out why.</li>
+            <li><b>Cold engine for plugs, always.</b> Hot aluminum + steel plug = galled threads on the way out.</li>
+            <li><b>If a plug binds coming out:</b> stop, penetrating oil, work it back and forth slow. Muscling it snaps it or pulls the threads with it.</li>
+            <li><b>TTY bolts are one-and-done.</b> Head, crank pulley, mains, rods — new bolts, every time, angle gauge on.</li>
+            <li><b>Clean, dry, flat.</b> Torque numbers assume clean threads and a flat surface. Oil or RTV where the spec doesn't call for it changes the real clamp load.</li>
+            <li><b>Final lap.</b> After the last pass, walk the whole sequence once more at spec. The bolt that turns is the one that would've leaked.</li>
+          </ul>
+        </section>
+
+        <footer class="foot">
+          <p>Specs compiled for the <b>2005 Mercury Grand Marquis 4.6L SOHC 2V (VIN W)</b> from Ford workshop data for this engine family. Torque-to-yield procedures and main-cap side-bolt order should be confirmed against the factory service manual for your exact build before a full teardown — if the manual and this page ever disagree, the manual wins. One entry is flagged ⚠ UNVERIFIED in the sheet above (connecting-rod bolts): it couldn't be confirmed for 2005, so it's marked instead of guessed. Tighten smart, Ant. ✎</p>
+        </footer>
+
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+        var SVGNS = "http://www.w3.org/2000/svg";
+        function el(name, attrs) {
+          var n = document.createElementNS(SVGNS, name);
+          for (var k in attrs) n.setAttribute(k, attrs[k]);
+          return n;
+        }
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- Cylinder map + firing order ---------- */
+        var cylPos = {
+          1: [474, 92], 2: [474, 152], 3: [474, 212], 4: [474, 272],
+          5: [86, 92], 6: [86, 152], 7: [86, 212], 8: [86, 272]
+        };
+        var cylGroup = document.getElementById("cylGroup");
+        var cylEls = {};
+        Object.keys(cylPos).forEach(function (num) {
+          var p = cylPos[num];
+          var c = el("circle", { cx: p[0], cy: p[1], r: 25, "class": "cyl", "data-cyl": num });
+          var t = el("text", { x: p[0], y: p[1] + 1, "text-anchor": "middle", "class": "bolt-num", "font-size": 19 });
+          t.textContent = num;
+          cylGroup.appendChild(c); cylGroup.appendChild(t);
+          cylEls[num] = c;
+        });
+        var fireOrder = [1, 3, 7, 2, 6, 5, 4, 8];
+        var fireTimer = null, fireIdx = 0;
+        var fireBtn = document.getElementById("fireBtn");
+        var fireReadout = document.getElementById("fireReadout");
+        function fireReset() {
+          if (fireTimer) { clearInterval(fireTimer); fireTimer = null; }
+          fireIdx = 0;
+          Object.keys(cylEls).forEach(function (n) { cylEls[n].setAttribute("class", "cyl"); });
+          fireReadout.textContent = "Tap “Fire it” and watch the order jump banks — that's the 4.6 rhythm.";
+          fireBtn.textContent = "▶  Fire it — 1-3-7-2-6-5-4-8";
+        }
+        function fireStep() {
+          Object.keys(cylEls).forEach(function (n) {
+            if (cylEls[n].getAttribute("class") === "cyl firing") cylEls[n].setAttribute("class", "cyl fired");
+          });
+          if (fireIdx >= fireOrder.length) {
+            clearInterval(fireTimer); fireTimer = null;
+            fireReadout.innerHTML = "Full cycle done: <b>1-3-7-2-6-5-4-8</b>. Two cylinders fire per revolution pair — smooth, even pulses, that's why this motor idles so calm.";
+            fireBtn.textContent = "↻  Fire it again";
+            return;
+          }
+          var n = fireOrder[fireIdx];
+          cylEls[n].setAttribute("class", "cyl firing");
+          fireReadout.innerHTML = "Firing: cylinder <b>#" + n + "</b> — " + (fireIdx + 1) + " of 8 · order so far: <b>" + fireOrder.slice(0, fireIdx + 1).join("-") + "</b>";
+          fireIdx++;
+        }
+        fireBtn.addEventListener("click", function () {
+          if (fireTimer) return;
+          Object.keys(cylEls).forEach(function (n) { cylEls[n].setAttribute("class", "cyl"); });
+          fireIdx = 0;
+          fireBtn.textContent = "Firing…";
+          fireStep();
+          fireTimer = setInterval(fireStep, reduced ? 500 : 650);
+        });
+        document.getElementById("fireReset").addEventListener("click", fireReset);
+
+        /* ---------- Sequence diagrams (generic) ---------- */
+        function buildSequence(svgId, outline, bolts, labelFn) {
+          var svg = document.getElementById(svgId);
+          svg.appendChild(outline);
+          var circles = [], texts = [];
+          bolts.forEach(function (b, i) {
+            var c = el("circle", { cx: b[0], cy: b[1], r: 19, "class": "bolt", "data-i": i });
+            var t = el("text", { x: b[0], y: b[1] + 1, "class": "bolt-num", "font-size": 15 });
+            t.textContent = i + 1;
+            svg.appendChild(c); svg.appendChild(t);
+            circles.push(c); texts.push(t);
+          });
+          if (labelFn) labelFn(svg);
+          return { circles: circles, texts: texts, count: bolts.length, step: 0, timer: null };
+        }
+        function seqReset(seq, readout, name) {
+          if (seq.timer) { clearInterval(seq.timer); seq.timer = null; }
+          seq.step = 0;
+          seq.circles.forEach(function (c) { c.setAttribute("class", "bolt"); });
+          seq.texts.forEach(function (t) { t.setAttribute("class", "bolt-num"); });
+          readout.innerHTML = name + " 0 of " + seq.count + " — start at the center.";
+        }
+        function seqStep(seq, readout, name) {
+          if (seq.step >= seq.count) { seqReset(seq, readout, name); }
+          seq.circles.forEach(function (c, i) {
+            c.setAttribute("class", i < seq.step ? "bolt done" : "bolt");
+            seq.texts[i].setAttribute("class", "bolt-num");
+          });
+          var i = seq.step;
+          seq.circles[i].setAttribute("class", "bolt now");
+          seq.texts[i].setAttribute("class", "bolt-num now");
+          seq.step++;
+          readout.innerHTML = name + " <b>" + seq.step + " of " + seq.count + "</b>" +
+            (seq.step === seq.count ? " — sequence complete. Now run the next pass the exact same way." : " — bolt #" + seq.step + " is lit red. Next up: #" + (seq.step + 1) + ".");
+        }
+        function seqPlay(seq, readout, name, btn) {
+          if (seq.timer) return;
+          seqReset(seq, readout, name);
+          btn.textContent = "Playing…";
+          seq.timer = setInterval(function () {
+            seqStep(seq, readout, name);
+            if (seq.step >= seq.count) {
+              clearInterval(seq.timer); seq.timer = null;
+              btn.textContent = "▶ Play sequence";
+            }
+          }, reduced ? 450 : 700);
+        }
+
+        /* Head: two rows of five, center-out */
+        var headOutline = el("rect", { x: 30, y: 34, width: 500, height: 142, rx: 16, fill: "rgba(255,255,255,.4)", stroke: "#1d2b4f", "stroke-width": 2, "stroke-dasharray": "7 5", opacity: ".8" });
+        var headSeq = buildSequence("headDiagram", headOutline, [
+          [280, 132], [280, 78], [190, 78], [190, 132], [370, 132],
+          [370, 78], [100, 78], [100, 132], [460, 132], [460, 78]
+        ], function (svg) {
+          var t1 = el("text", { x: 280, y: 18, "text-anchor": "middle", "class": "lbl", "font-size": 19 });
+          t1.textContent = "intake side ↑";
+          var t2 = el("text", { x: 280, y: 200, "text-anchor": "middle", "class": "lbl", "font-size": 17 });
+          t2.textContent = "↓ exhaust side · front at left";
+          svg.appendChild(t1); svg.appendChild(t2);
+        });
+        /* Intake: center pair then outward around flange */
+        var intakeOutline = el("rect", { x: 60, y: 40, width: 440, height: 170, rx: 60, fill: "rgba(255,255,255,.4)", stroke: "#1d2b4f", "stroke-width": 2, "stroke-dasharray": "7 5", opacity: ".8" });
+        var intakeSeq = buildSequence("intakeDiagram", intakeOutline, [
+          [245, 125], [315, 125], [245, 72], [315, 72], [160, 125],
+          [400, 125], [160, 178], [400, 178], [105, 72], [455, 72]
+        ], function (svg) {
+          var t = el("text", { x: 280, y: 130, "text-anchor": "middle", "class": "lbl-mono", "font-size": 11, opacity: ".55" });
+          t.textContent = "";
+          var plenum = el("rect", { x: 228, y: 92, width: 104, height: 66, rx: 12, fill: "none", stroke: "#5a678a", "stroke-width": 1.6, "stroke-dasharray": "4 4" });
+          svg.insertBefore(plenum, svg.children[1]);
+          var lbl = el("text", { x: 280, y: 232, "text-anchor": "middle", "class": "lbl", "font-size": 17 });
+          lbl.textContent = "front at left · plenum in the middle";
+          svg.appendChild(lbl);
+        });
+        /* Lugs: 5 in a circle, star order 1-3-5-2-4 by position */
+        var lugOutline = el("circle", { cx: 130, cy: 102, r: 84, fill: "rgba(255,255,255,.4)", stroke: "#1d2b4f", "stroke-width": 2, "stroke-dasharray": "7 5", opacity: ".8" });
+        var lugAngles = [-90, -18, 54, 126, 198];
+        var lugPos = lugAngles.map(function (a) {
+          var r = 56, rad = a * Math.PI / 180;
+          return [130 + r * Math.cos(rad), 102 + r * Math.sin(rad)];
+        });
+        /* star order: top(0), lower-right(2), left(4)... classic 1-3-4? Use order indices [0,2,4,1,3] positions */
+        var lugOrderIdx = [0, 2, 4, 1, 3];
+        var lugBolts = lugOrderIdx.map(function (pi) { return lugPos[pi]; });
+        var lugSeq = buildSequence("lugDiagram", lugOutline, lugBolts, function (svg) {
+          var hub = el("circle", { cx: 130, cy: 102, r: 16, fill: "none", stroke: "#5a678a", "stroke-width": 1.6 });
+          svg.insertBefore(hub, svg.children[1]);
+        });
+
+        var seqs = {
+          head: { seq: headSeq, readout: document.getElementById("headReadout"), name: "Bolt" },
+          intake: { seq: intakeSeq, readout: document.getElementById("intakeReadout"), name: "Bolt" },
+          lug: { seq: lugSeq, readout: document.getElementById("lugReadout"), name: "Lug" }
+        };
+        document.querySelectorAll("[data-step-btn]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var s = seqs[btn.getAttribute("data-step-btn")];
+            seqStep(s.seq, s.readout, s.name);
+          });
+        });
+        document.querySelectorAll("[data-reset-btn]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var s = seqs[btn.getAttribute("data-reset-btn")];
+            seqReset(s.seq, s.readout, s.name);
+          });
+        });
+        document.querySelectorAll("[data-play-btn]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var s = seqs[btn.getAttribute("data-play-btn")];
+            seqPlay(s.seq, s.readout, s.name, btn);
+          });
+        });
+
+        /* ---------- Unit toggle ---------- */
+        document.querySelectorAll("[data-unit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var unit = btn.getAttribute("data-unit");
+            document.querySelectorAll("[data-unit]").forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            document.querySelectorAll(".torque").forEach(function (t) {
+              var v = t.getAttribute("data-" + (unit === "both" ? "both" : unit));
+              if (v) t.textContent = v;
+            });
+          });
+        });
+
+        /* ---------- Table filter ---------- */
+        var chips = document.querySelectorAll("[data-filter]");
+        var emptyMsg = document.getElementById("filterEmpty");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var f = chip.getAttribute("data-filter");
+            chips.forEach(function (c) { c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+            var anyVisible = false;
+            document.querySelectorAll("#specBody tr[data-group]").forEach(function (row) {
+              var show = f === "all" || row.getAttribute("data-group") === f;
+              row.classList.toggle("hidden-row", !show);
+              if (show) anyVisible = true;
+            });
+            document.querySelectorAll("#specBody tr.grp-row").forEach(function (row) {
+              var show = f === "all" || row.getAttribute("data-grp") === f;
+              row.classList.toggle("hidden-row", !show);
+            });
+            emptyMsg.hidden = anyVisible;
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
